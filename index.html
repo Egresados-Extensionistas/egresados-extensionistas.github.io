@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egresadas y egresados extensionistas</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--mut:light-dark(#3d5470,#a9bccf);--line:light-dark(#cfdbe6,#2a3d55);--sky:light-dark(#4fb3e8,#1f5f86);--soft:light-dark(#e6f4fc,#132a40);--card:light-dark(#fff,#0f2033);--note:light-dark(#fff7d6,#2b2a17);--deep:#10223a;--acc:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,sans-serif;line-height:1.1;margin:0}
+a{color:light-dark(#c2410c,#ffa366)}
+header{background:var(--sky);padding:28px 16px 0}
+.wrap{max-width:1180px;margin:0 auto}
+header p.k{margin:0 0 10px;font-size:14px;font-weight:600}
+header h1{font-size:clamp(32px,5vw,52px);line-height:1.05}
+header p.l{max-width:640px;margin:12px 0 0;font-size:17px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+nav button{min-height:44px;padding:10px 16px;border:0;border-radius:10px 10px 0 0;font:600 15px Inter,sans-serif;cursor:pointer;color:var(--ink);background:light-dark(#bfe3f6,#174a69)}
+nav button[aria-selected=true]{background:var(--bg)}
+main{padding:28px 16px 56px}
+section[hidden]{display:none}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.head h2{font-size:30px}.head p{margin:4px 0 0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:18px}.card p{margin:0}
+.mut{color:var(--mut);font-size:14px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.row{display:flex;gap:12px;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{background:var(--soft);border-radius:99px;padding:3px 10px;font-size:13px}
+.band{background:var(--deep);color:#fff;border-radius:14px;padding:22px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.band h2{font-size:28px}.band p{margin:4px 0 0}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;font:700 15px Inter,sans-serif;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#10223a}
+.btn.s{min-height:36px;padding:6px 12px;font-size:13px}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}.proj form{grid-column:1/-1}
+@media(max-width:600px){.proj{grid-template-columns:minmax(0,1fr)}}
+.idea{background:var(--note);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){form.f{grid-template-columns:minmax(0,1fr)}}
+.full{grid-column:1/-1}
+label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px}
+input,select,textarea{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid light-dark(#8aa0b6,#4a6380);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:400}
+.checks label,.ck{flex-direction:row;align-items:flex-start;gap:8px;font-weight:400}
+.checks input,.ck input{width:20px;height:20px;flex:none;margin-top:2px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{background:var(--soft);padding:14px;border-radius:10px;font-weight:600}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:12px;color:var(--mut);text-align:center}
+.news{border-bottom:1px solid var(--line);padding:16px 0}.news h3{font-size:21px;margin:4px 0}.news p{margin:0}
+.adm{display:grid;gap:22px}
+.box{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.box h3{font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+footer{background:var(--deep);color:#fff;padding:20px 16px;font-size:14px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="k">Secretaría de Extensión Universitaria · UNC</p>
+<h1>Egresadas y egresados extensionistas</h1>
+<p class="l">Una red de graduadas y graduados que ponen su profesión al servicio de la extensión. Enterate de los proyectos vigentes, proponé ideas y mantené tu perfil al día.</p>
+<nav id="nav" role="tablist" aria-label="Secciones">
+<button role="tab" data-t="proyectos" aria-selected="true">Proyectos SEU</button>
+<button role="tab" data-t="tablero">Tablero de propuestas</button>
+<button role="tab" data-t="noticias">Noticias</button>
+<button role="tab" data-t="sumate">Mi perfil</button>
+</nav></div></header>
+<main><div class="wrap">
+<p id="status" class="msg">Cargando…</p>
+
+<section id="proyectos">
+<div class="band"><div><h2>Proyectos vigentes de la SEU</h2><p>Convocatorias y programas en los que podés sumarte. Si te suscribís, te avisamos por mail cuando haya uno nuevo.</p></div>
+<button class="btn p" data-go="sumate">Recibir avisos por mail</button></div>
+<div id="lProyectos" style="display:grid;gap:14px"></div>
+</section>
+
+<section id="tablero" hidden>
+<div class="head"><div><h2>Tablero de propuestas</h2><p>Proyectos, iniciativas o ideas de la red. Apoyá las que te interesen.</p></div></div>
+<form id="fIdea" class="f" style="background:var(--soft);padding:16px;border-radius:12px;margin-bottom:18px">
+<label>Título<input name="titulo" required maxlength="90" placeholder="Ej.: Taller de lectura en barrios"></label>
+<label>Tu nombre<input name="autor" required maxlength="60"></label>
+<label class="full">Contá tu idea<textarea name="desc" rows="2" required maxlength="600" placeholder="Qué, con quién y dónde"></textarea></label>
+<button class="btn p full" style="justify-self:start" type="submit">Enviar propuesta</button>
+<p id="ideaMsg" class="msg full" hidden></p>
+</form>
+<div id="lIdeas" class="grid"></div>
+</section>
+
+<section id="noticias" hidden>
+<div class="head"><div><h2>Noticias</h2></div></div>
+<div id="lNoticias"></div>
+</section>
+
+<section id="sumate" hidden>
+<div style="max-width:780px;display:flex;flex-direction:column;gap:16px">
+<h2 style="font-size:30px" id="perfTit">Mi perfil</h2>
+<p style="margin:0" id="perfIntro">Tu perfil solo lo ven vos y el equipo de la SEU. No se muestra en la web.</p>
+<div class="box" id="acceso" style="background:var(--soft);border:0">
+<h3>¿Ya te inscribiste?</h3>
+<p style="margin:0">Escribí tu mail y te mandamos un enlace personal para ver y actualizar tu perfil. Si te anotaste en la convocatoria piloto, usá este camino.</p>
+<form id="fEnlace" class="row" style="flex-wrap:wrap"><label style="flex:1 1 240px">Tu correo electrónico<input name="mail" type="email" required maxlength="120"></label><button class="btn p" type="submit" style="align-self:flex-end">Enviarme mi enlace</button></form>
+<p id="enlaceMsg" class="msg" hidden style="background:#fff"></p>
+</div>
+<h3 id="altaTit" style="font-size:22px">¿Es la primera vez? Completá tu perfil</h3>
+<form id="fAlta" class="f"><input type="hidden" name="id">
+<label>Nombre y apellido<input name="nombre" required maxlength="80"></label>
+<label>Correo electrónico<input name="mail" type="email" required maxlength="120"></label>
+<label>Teléfono celular<input name="tel" type="tel" maxlength="30"></label>
+<label>Localidad<input name="localidad" maxlength="60"></label>
+<label>Carrera/s en la UNC y año de egreso<input name="carrera" required maxlength="160" placeholder="Ej.: Lic. en Trabajo Social, 2016"></label>
+<label>Situación<select name="situacion"><option>En actividad</option><option>Jubilada/o</option></select></label>
+<label class="full">Rol y organización en la que trabajás (o en la que te jubilaste)<input name="rol" maxlength="200"></label>
+<fieldset class="full" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">Cómo te gustaría participar</legend><div class="checks" id="cRoles"></div></fieldset>
+<fieldset class="full" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">Áreas de interés</legend><div class="checks" id="cAreas"></div></fieldset>
+<label class="full">Presentación breve para tu perfil (2 o 3 líneas)<textarea name="presentacion" rows="3" maxlength="500"></textarea></label>
+<label class="full">Enlace a tu CV o LinkedIn (opcional)<input name="cv" type="url" maxlength="300" placeholder="https://"></label>
+<label class="ck full"><input type="checkbox" name="permiso" required> Acepto que la Secretaría de Extensión de la UNC guarde estos datos para contactarme por proyectos y actividades de extensión.</label>
+<label class="ck full"><input type="checkbox" name="avisos" checked> Quiero recibir por mail los avisos de nuevos proyectos y noticias. Me puedo dar de baja en cualquier momento.</label>
+<button class="btn p full" style="justify-self:start" type="submit" id="altaBtn">Enviar mi perfil</button>
+<p id="altaMsg" class="msg full" hidden></p>
+</form>
+</div>
+</section>
+</div></main>
+<footer><div class="wrap">Secretaría de Extensión Universitaria · Universidad Nacional de Córdoba · Consultas: graduados@extension.unc.edu.ar</div></footer>
+<script>
+{
+const AREAS=['Educación','Cultura / Arte','Ciencias y Tecnología','Salud','Ambiente','Personas mayores','Niñez y juventudes','Empleo / Desarrollo productivo','Humanidades','Género','Problemáticas sociales'];
+const ROLES=['Capacitador/a','Expositor/a','Evaluador/a','Tutor/a','Asesor/a','Voluntaria/o ocasional','Aportante de recursos'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+const API='https://script.google.com/macros/s/AKfycby9q3BaPI9Ew0LsbXkHLJXlRb19MX3-ZZmiYWlWYafF4guHhy5XfGoOtL201OxQqfHW/exec';
+const run=async(fn,...args)=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data};
+let S={proyectos:[],ideas:[],noticias:[]};
+let apoyadas={};try{apoyadas=JSON.parse(localStorage.getItem('apoyos')||'{}')}catch(e){}
+const status=t=>{const e=$('#status');e.hidden=!t;e.textContent=t||''};
+const show=(id,t)=>{const e=$(id);e.hidden=!t;e.textContent=t||''};
+
+function tab(t){
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t);
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  window.scrollTo(0,0);
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tab(b.dataset.go)});
+
+$('#cRoles').innerHTML=ROLES.map(r=>`<label><input type="checkbox" name="roles" value="${esc(r)}"> ${esc(r)}</label>`).join('');
+$('#cAreas').innerHTML=AREAS.map(r=>`<label><input type="checkbox" name="areas" value="${esc(r)}"> ${esc(r)}</label>`).join('');
+
+function rProyectos(){
+  $('#lProyectos').innerHTML=S.proyectos.length?S.proyectos.map(r=>`<article class="card proj"><div><h3>${esc(r.titulo)}</h3><p style="margin-top:6px">${esc(r.desc)}</p>
+  <p class="mut" style="margin-top:8px">${[r.busca&&'Buscan: '+r.busca,r.cierre&&'Cierre: '+r.cierre,r.contacto&&'Contacto: '+r.contacto].filter(Boolean).map(esc).join(' · ')}</p></div>
+  <div class="row" style="flex-wrap:wrap">${r.id?`<button class="btn p" data-post="${esc(r.id)}">Quiero sumarme</button>`:''}${safe(r.link)?`<a class="btn" href="${safe(r.link)}" target="_blank" rel="noopener">Más información</a>`:''}</div>
+  ${r.id?`<form class="f full" data-pform="${esc(r.id)}" hidden style="background:var(--soft);padding:16px;border-radius:12px">
+  <p class="full" style="margin:0;font-weight:600">Postulate a este proyecto. Le llega un aviso al equipo de la SEU y te contactan.</p>
+  <label>Nombre y apellido<input name="nombre" required maxlength="80"></label>
+  <label>Correo electrónico<input name="mail" type="email" required maxlength="120"></label>
+  <label>Teléfono (opcional)<input name="tel" type="tel" maxlength="30"></label>
+  <label>¿Qué te gustaría aportar? (opcional)<input name="mensaje" maxlength="600"></label>
+  <button class="btn p full" style="justify-self:start" type="submit">Enviar postulación</button>
+  <p class="msg full" data-pmsg hidden style="background:#fff"></p></form>`:''}</article>`).join(''):'<div class="empty">Todavía no hay proyectos cargados.</div>';
+}
+function rIdeas(){
+  $('#lIdeas').innerHTML=S.ideas.length?S.ideas.map(i=>{const yo=!!apoyadas[i.id];return `<article class="idea"><h3 style="font-size:18px">${esc(i.titulo)}</h3><p style="margin:0">${esc(i.desc)}</p>
+  <div class="row" style="justify-content:space-between;font-size:13px"><span>${esc(i.autor)}</span><button class="btn s" data-apoyo="${esc(i.id)}" ${yo?'disabled':''}>${yo?'Apoyada':'Apoyar'} · ${i.apoyos}</button></div></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Todavía no hay propuestas publicadas. ¡Mandá la primera!</div>';
+}
+function rNoticias(){
+  $('#lNoticias').innerHTML=S.noticias.length?S.noticias.map(n=>`<article class="news"><p class="mut">${esc(n.fecha)}</p><h3>${esc(n.titulo)}</h3><p>${esc(n.texto)}</p>
+  ${safe(n.link)?`<p style="margin-top:6px"><a href="${safe(n.link)}" target="_blank" rel="noopener">Leer más</a></p>`:''}</article>`).join(''):'<div class="empty">Todavía no hay noticias.</div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-post]');if(!b)return;
+  const f=document.querySelector(`form[data-pform="${CSS.escape(b.dataset.post)}"]`);if(!f)return;f.hidden=!f.hidden;
+  if(!f.hidden){try{const y=JSON.parse(localStorage.getItem('yo')||'{}');['nombre','mail','tel'].forEach(k=>{if(y[k]&&!f.elements[k].value)f.elements[k].value=y[k]})}catch(x){}f.elements.nombre.focus()}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-pform]');if(!f)return;e.preventDefault();
+  const d=Object.fromEntries(new FormData(f));d.proyecto=f.dataset.pform;const b=f.querySelector('button'),m=f.querySelector('[data-pmsg]');b.disabled=true;
+  try{await run('postularse',d);try{localStorage.setItem('yo',JSON.stringify({nombre:d.nombre,mail:d.mail,tel:d.tel}))}catch(x){}
+    f.elements.mensaje.value='';m.hidden=false;m.textContent='¡Gracias! Recibimos tu postulación. El equipo de la SEU se va a comunicar con vos.';b.hidden=true}
+  catch(x){m.hidden=false;m.textContent='No se pudo enviar. Revisá nombre y mail y probá de nuevo.';b.disabled=false}});
+const renderAll=()=>{rProyectos();rIdeas();rNoticias()};
+
+$('#fIdea').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),b=f.querySelector('button');b.disabled=true;
+  try{await run('proponerIdea',d);f.reset();show('#ideaMsg','¡Gracias! Tu propuesta va a aparecer cuando el equipo la revise.')}catch(x){show('#ideaMsg','No se pudo enviar. Probá de nuevo en un rato.')}b.disabled=false});
+$('#fAlta').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,fd=new FormData(f),b=$('#altaBtn');b.disabled=true;
+  const d={id:fd.get('id'),nombre:fd.get('nombre'),mail:fd.get('mail'),tel:fd.get('tel'),localidad:fd.get('localidad'),carrera:fd.get('carrera'),situacion:fd.get('situacion'),rol:fd.get('rol'),roles:fd.getAll('roles'),areas:fd.getAll('areas'),presentacion:fd.get('presentacion'),cv:fd.get('cv'),permiso:!!fd.get('permiso'),avisos:!!fd.get('avisos')};
+  try{const r=await run('enviarPerfil',d);
+    if(r==='existe')show('#altaMsg','Ya tenemos un perfil con ese mail. Te mandamos un enlace a tu correo para que lo veas y lo actualices.');
+    else if(d.id)show('#altaMsg','¡Listo! Guardamos los cambios de tu perfil.');
+    else{f.reset();show('#altaMsg','¡Gracias! Recibimos tu perfil. Te vamos a contactar desde la SEU.')}
+  }catch(x){show('#altaMsg','No se pudo enviar. Revisá que completaste nombre, mail, carrera y la casilla de aceptación, y probá de nuevo.')}b.disabled=false});
+$('#fEnlace').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+  try{await run('pedirEnlace',new FormData(f).get('mail'));show('#enlaceMsg','Si ese mail está inscripto, en unos minutos te llega el enlace. Revisá también la carpeta de spam o correo no deseado.')}catch(x){show('#enlaceMsg','No se pudo enviar. Probá de nuevo en un rato.')}b.disabled=false});
+function cargarPerfil(id){
+  run('miPerfil',id).then(p=>{
+    if(!p){show('#enlaceMsg','Ese enlace no es válido. Pedí uno nuevo con tu mail.');tab('sumate');return}
+    const f=$('#fAlta');
+    ['id','nombre','mail','tel','localidad','carrera','situacion','rol','presentacion','cv'].forEach(k=>{if(f.elements[k])f.elements[k].value=p[k]||''});
+    if(f.elements.situacion&&!f.elements.situacion.value)f.elements.situacion.selectedIndex=0;
+    const roles=list(p.roles),areas=list(p.areas);
+    f.querySelectorAll('input[name=roles]').forEach(c=>c.checked=roles.includes(c.value));
+    f.querySelectorAll('input[name=areas]').forEach(c=>c.checked=areas.includes(c.value));
+    f.elements.avisos.checked=!!p.avisos;
+    $('#acceso').hidden=true;$('#altaTit').hidden=true;
+    $('#perfTit').textContent='Hola, '+String(p.nombre||'').split(' ')[0];
+    $('#perfIntro').textContent='Este es tu perfil. Solo lo ven vos y el equipo de la SEU. Revisá tus datos, completá lo que falte y tocá Guardar.';
+    $('#altaBtn').textContent='Guardar cambios';
+    tab('sumate');
+  }).catch(()=>{});
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-apoyo]');if(!b)return;const id=b.dataset.apoyo;b.disabled=true;
+  try{const n=await run('apoyar',id);apoyadas[id]=1;try{localStorage.setItem('apoyos',JSON.stringify(apoyadas))}catch(x){}const i=S.ideas.find(x=>x.id===id);if(i)i.apoyos=n;rIdeas()}catch(x){b.disabled=false}});
+
+renderAll();
+{const q=new URLSearchParams(location.search);if(q.get('perfil'))cargarPerfil(q.get('perfil'));
+ if(q.get('baja'))run('darDeBaja',q.get('baja')).then(ok=>status(window.bajaMsg=ok?'Listo, no vas a recibir más avisos por mail. Podés volver a suscribirte desde "Mi perfil".':'No encontramos tu suscripción.')).catch(()=>status('No se pudo procesar la baja. Probá de nuevo más tarde.'));}
+run('datos').then(d=>{S=d;renderAll();status(window.bajaMsg||'')}).catch(()=>status('No se pudieron cargar los datos. Probá recargar la página.'));
+}
+</script>
+</body>
+</html>
