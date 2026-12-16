@@ -70,6 +70,7 @@ footer{background:var(--deep);color:#fff;padding:20px 16px;font-size:14px}
 <button role="tab" data-t="tablero">Tablero de propuestas</button>
 <button role="tab" data-t="noticias">Noticias</button>
 <button role="tab" data-t="sumate">Mi perfil</button>
+<button role="tab" data-t="equipo" id="tabEquipo" hidden>Equipo SEU</button>
 </nav></div></header>
 <main><div class="wrap">
 <p id="status" class="msg">Cargando…</p>
@@ -127,8 +128,27 @@ footer{background:var(--deep);color:#fff;padding:20px 16px;font-size:14px}
 </form>
 </div>
 </section>
+<section id="equipo" hidden>
+<div class="head"><div><h2>Perfiles de la red</h2><p>Vista privada para el equipo de la SEU. No compartas este enlace: muestra datos de contacto.</p></div></div>
+<div id="eqAcceso" class="box" style="max-width:640px">
+<h3>Acceso del equipo</h3>
+<p style="margin:0">Escribí tu mail. Si está autorizado, te llega un enlace para entrar.</p>
+<form id="fEquipo" class="row" style="flex-wrap:wrap"><label style="flex:1 1 240px">Correo electrónico<input name="mail" type="email" required maxlength="120"></label><button class="btn p" type="submit" style="align-self:flex-end">Enviarme el enlace</button></form>
+<p id="eqMsg" class="msg" hidden></p>
+</div>
+<div id="eqVista" hidden>
+<div class="row" style="flex-wrap:wrap;margin-bottom:16px;align-items:flex-end">
+<label style="flex:1 1 240px">Buscar (nombre, carrera, rol)<input id="eqBuscar" type="search"></label>
+<label style="flex:0 1 260px">Área<select id="eqArea"></select></label>
+<label style="flex:0 1 220px">Estado<select id="eqEstado"><option value="">Todos</option><option value="si">Confirmaron sus datos</option><option value="no">Sin confirmar</option></select></label>
+<button class="btn s" id="eqCopiar" type="button" style="min-height:44px">Copiar mails de esta lista</button>
+</div>
+<p class="mut" id="eqCuenta" role="status"></p>
+<div id="lEquipo" class="grid"></div>
+</div>
+</section>
 </div></main>
-<footer><div class="wrap">Secretaría de Extensión Universitaria · Universidad Nacional de Córdoba · Consultas: graduados@extension.unc.edu.ar</div></footer>
+<footer><div class="wrap">Secretaría de Extensión Universitaria · Universidad Nacional de Córdoba · Consultas: graduados@extension.unc.edu.ar · <a href="?equipo" style="color:#fff">Acceso equipo SEU</a></div></footer>
 <script>
 {
 const AREAS=['Educación','Cultura / Arte','Ciencias y Tecnología','Salud','Ambiente','Personas mayores','Niñez y juventudes','Empleo / Desarrollo productivo','Humanidades','Género','Problemáticas sociales'];
@@ -185,6 +205,26 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('form[data
   try{await run('postularse',d);try{localStorage.setItem('yo',JSON.stringify({nombre:d.nombre,mail:d.mail,tel:d.tel}))}catch(x){}
     f.elements.mensaje.value='';m.hidden=false;m.textContent='¡Gracias! Recibimos tu postulación. El equipo de la SEU se va a comunicar con vos.';b.hidden=true}
   catch(x){m.hidden=false;m.textContent='No se pudo enviar. Revisá nombre y mail y probá de nuevo.';b.disabled=false}});
+let EQ=[];
+$('#eqArea').innerHTML=['Todas'].concat(AREAS).map(a=>`<option>${esc(a)}</option>`).join('');
+function eqFiltrados(){const q=$('#eqBuscar').value.trim().toLowerCase(),a=$('#eqArea').value,e=$('#eqEstado').value;
+  return EQ.filter(p=>(a==='Todas'||list(p.areas).includes(a))&&(!e||(e==='si')===!!p.confirmado)&&(!q||[p.nombre,p.carrera,p.rol,p.localidad].join(' ').toLowerCase().includes(q)))}
+function rEquipo(){const l=eqFiltrados().sort((x,y)=>String(x.nombre).localeCompare(y.nombre));
+  $('#eqCuenta').textContent=l.length+' de '+EQ.length+' perfiles';
+  $('#lEquipo').innerHTML=l.map(p=>`<article class="card"><div class="row"><div class="av" aria-hidden="true">${esc(ini(p.nombre))}</div><div><h3>${esc(p.nombre)}</h3><p class="mut">${esc(p.carrera)}</p></div></div>
+  <div class="tags"><span style="background:${p.confirmado?'#d9f2e3':'#ffe8cc'}">${p.confirmado?'Confirmó sus datos':'Sin confirmar'}</span>${p.situacion?`<span>${esc(p.situacion)}</span>`:''}</div>
+  ${p.rol?`<p>${esc(p.rol)}</p>`:''}${p.presentacion?`<p>${esc(p.presentacion)}</p>`:''}
+  ${p.roles?`<p style="font-size:14px"><strong>Puede aportar como:</strong> ${esc(p.roles)}</p>`:''}
+  <div class="tags">${list(p.areas).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+  <p style="font-size:14px">${esc(p.mail)}${p.tel?' · '+esc(p.tel):''}${p.localidad?' · '+esc(p.localidad):''}</p>
+  ${safe(p.cv)?`<a href="${safe(p.cv)}" target="_blank" rel="noopener" style="font-size:14px">Ver CV</a>`:''}</article>`).join('')||'<div class="empty" style="grid-column:1/-1">No hay perfiles con estos filtros.</div>'}
+['eqBuscar','eqArea','eqEstado'].forEach(id=>$('#'+id).addEventListener('input',rEquipo));
+$('#eqCopiar').addEventListener('click',async()=>{const t=eqFiltrados().map(p=>p.mail).filter(Boolean).join(', ');try{await navigator.clipboard.writeText(t);$('#eqCuenta').textContent='Mails copiados. Pegalos en CCO.'}catch(x){$('#eqCuenta').textContent='No se pudo copiar.'}});
+$('#fEquipo').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+  try{await run('pedirEnlaceEquipo',new FormData(f).get('mail'));show('#eqMsg','Si tu mail está autorizado, en unos minutos te llega el enlace. Revisá también spam.')}catch(x){show('#eqMsg','No se pudo enviar. Probá de nuevo.')}b.disabled=false});
+function abrirEquipo(clave){$('#tabEquipo').hidden=false;tab('equipo');if(!clave)return;
+  $('#eqCuenta').textContent='Cargando…';$('#eqAcceso').hidden=true;$('#eqVista').hidden=false;
+  run('perfilesEquipo',clave).then(l=>{if(!l){$('#eqAcceso').hidden=false;$('#eqVista').hidden=true;show('#eqMsg','Ese enlace no es válido. Pedí uno nuevo con tu mail.');return}EQ=l;rEquipo()}).catch(()=>{$('#eqCuenta').textContent='No se pudieron cargar los perfiles. Recargá la página.'})}
 const renderAll=()=>{rProyectos();rIdeas();rNoticias()};
 
 $('#fIdea').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),b=f.querySelector('button');b.disabled=true;
@@ -219,7 +259,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-apoy
   try{const n=await run('apoyar',id);apoyadas[id]=1;try{localStorage.setItem('apoyos',JSON.stringify(apoyadas))}catch(x){}const i=S.ideas.find(x=>x.id===id);if(i)i.apoyos=n;rIdeas()}catch(x){b.disabled=false}});
 
 renderAll();
-{const q=new URLSearchParams(location.search);if(q.get('perfil'))cargarPerfil(q.get('perfil'));
+{const q=new URLSearchParams(location.search);if(q.get('perfil'))cargarPerfil(q.get('perfil'));if(q.has('equipo'))abrirEquipo(q.get('equipo'));
  if(q.get('baja'))run('darDeBaja',q.get('baja')).then(ok=>status(window.bajaMsg=ok?'Listo, no vas a recibir más avisos por mail. Podés volver a suscribirte desde "Mi perfil".':'No encontramos tu suscripción.')).catch(()=>status('No se pudo procesar la baja. Probá de nuevo más tarde.'));}
 run('datos').then(d=>{S=d;renderAll();status(window.bajaMsg||'')}).catch(()=>status('No se pudieron cargar los datos. Probá recargar la página.'));
 }
