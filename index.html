@@ -296,7 +296,7 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const f=e.ta
   try{const k=await run('entrarEquipo',d.get('mail'),d.get('pass'));if(!k){show('#loginMsg','Mail o contraseña incorrectos.')}else{f.reset();show('#loginMsg','');eqSet(k);abrirEquipo(k)}}
   catch(x){show('#loginMsg',/Demasiados|antirobot/.test(x.message)?x.message:'No se pudo ingresar. Probá de nuevo.')}b.disabled=false});
 $('#fPass').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
-  try{const nk=await run('crearContrasena',EQK,new FormData(f).get('pass'));if(nk){EQK=nk;eqSet(nk)}f.reset();show('#passMsg','¡Listo! Ya podés entrar con tu mail y esta contraseña.')}catch(x){show('#passMsg','No se pudo guardar. Tiene que tener al menos 8 caracteres.')}b.disabled=false});
+  try{const nk=await run('crearContrasena',EQK,new FormData(f).get('pass'));if(typeof nk==='string'){EQK=nk;eqSet(nk)}f.reset();show('#passMsg','¡Listo! Ya podés entrar con tu mail y esta contraseña.')}catch(x){show('#passMsg','No se pudo guardar. Tiene que tener al menos 8 caracteres.')}b.disabled=false});
 $('#eqSalir').addEventListener('click',()=>{eqSet('');EQK='';EQ=[];$('#eqVista').hidden=true;$('#eqAcceso').hidden=false;history.replaceState(null,'',location.pathname+'?equipo')});
 function abrirEquipo(clave){EQK=clave||'';$('#tabEquipo').hidden=false;tab('equipo');if(!clave)return;
   $('#eqCuenta').textContent='Cargando…';$('#eqAcceso').hidden=true;$('#eqVista').hidden=false;
@@ -321,7 +321,7 @@ $('#fLoginPf').addEventListener('submit',async e=>{e.preventDefault();const f=e.
   try{const id=await run('entrarPerfil',d.get('mail'),d.get('pass'));if(!id){show('#loginPfMsg','Mail o contraseña incorrectos. Si es la primera vez, pedí tu enlace más abajo.')}else{f.reset();show('#loginPfMsg','');pfSet(id);cargarPerfil(id,true)}}
   catch(x){show('#loginPfMsg',/Demasiados|antirobot/.test(x.message)?x.message:'No se pudo ingresar. Probá de nuevo.')}b.disabled=false});
 $('#fPassPf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
-  try{const nk=await run('crearContrasenaPerfil',PFK,new FormData(f).get('pass'));if(nk){PFK=nk;pfSet(nk);$('#fAlta').elements.id.value=nk}f.reset();$('#pfPassTit').textContent='Cambiar tu contraseña';show('#passPfMsg','¡Listo! La próxima vez entrá con tu mail y esta contraseña.')}catch(x){show('#passPfMsg','No se pudo guardar. Tiene que tener al menos 8 caracteres.')}b.disabled=false});
+  try{const nk=await run('crearContrasenaPerfil',PFK,new FormData(f).get('pass'));if(typeof nk==='string'){PFK=nk;pfSet(nk);$('#fAlta').elements.id.value=nk}f.reset();$('#pfPassTit').textContent='Cambiar tu contraseña';show('#passPfMsg','¡Listo! La próxima vez entrá con tu mail y esta contraseña.')}catch(x){show('#passPfMsg','No se pudo guardar. Tiene que tener al menos 8 caracteres.')}b.disabled=false});
 $('#pfSalir').addEventListener('click',()=>{pfSet('');location.href=location.pathname});
 function cargarPerfil(id,ir){
   run('miPerfil',id).then(p=>{
