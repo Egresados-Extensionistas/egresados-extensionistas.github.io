@@ -21,7 +21,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
 nav button{min-height:44px;padding:10px 16px;border:0;border-radius:10px 10px 0 0;font:600 15px Inter,sans-serif;cursor:pointer;color:var(--ink);background:light-dark(#bfe3f6,#174a69)}
 nav button[aria-selected=true]{background:var(--bg)}
 main{padding:28px 16px 56px}
-section[hidden]{display:none}
+section[hidden],[hidden]{display:none!important}
 .head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
 .head h2{font-size:30px}.head p{margin:4px 0 0;color:var(--mut)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
@@ -103,10 +103,22 @@ footer{background:var(--deep);color:#fff;padding:20px 16px;font-size:14px}
 <h2 style="font-size:30px" id="perfTit">Mi perfil</h2>
 <p style="margin:0" id="perfIntro">Tu perfil solo lo ven vos y el equipo de la SEU. No se muestra en la web.</p>
 <div class="box" id="acceso" style="background:var(--soft);border:0">
-<h3>¿Ya te inscribiste?</h3>
-<p style="margin:0">Escribí tu mail y te mandamos un enlace personal para ver y actualizar tu perfil. Si te anotaste en la convocatoria piloto, usá este camino.</p>
-<form id="fEnlace" class="row" style="flex-wrap:wrap"><label style="flex:1 1 240px">Tu correo electrónico<input name="mail" type="email" required maxlength="120"></label><button class="btn p" type="submit" style="align-self:flex-end">Enviarme mi enlace</button></form>
+<h3>¿Ya tenés perfil? Ingresá</h3>
+<form id="fLoginPf" class="row" style="flex-wrap:wrap"><label style="flex:1 1 200px">Tu correo electrónico<input name="mail" type="email" required maxlength="120" autocomplete="username"></label><label style="flex:1 1 200px">Contraseña<input name="pass" type="password" required maxlength="100" autocomplete="current-password"></label><button class="btn p" type="submit" style="align-self:flex-end">Entrar</button></form>
+<p id="loginPfMsg" class="msg" hidden style="background:#fff"></p>
+<h3 style="margin-top:8px">¿Primera vez que entrás o te olvidaste la contraseña?</h3>
+<p style="margin:0">Escribí tu mail y te mandamos un enlace personal. Al abrirlo vas a poder crear tu contraseña. Si te anotaste en la convocatoria piloto, usá este camino.</p>
+<form id="fEnlace" class="row" style="flex-wrap:wrap"><label style="flex:1 1 240px">Tu correo electrónico<input name="mail" type="email" required maxlength="120"></label><button class="btn" type="submit" style="align-self:flex-end">Enviarme mi enlace</button></form>
 <p id="enlaceMsg" class="msg" hidden style="background:#fff"></p>
+</div>
+<div id="pfBar" hidden style="display:flex;flex-direction:column;gap:16px">
+<div class="row" style="justify-content:flex-end"><button class="btn s" id="pfSalir" type="button">Salir</button></div>
+<div class="box" id="pfPassBox" style="background:var(--soft);border:0">
+<h3 id="pfPassTit">Creá tu contraseña</h3>
+<p style="margin:0">Así la próxima vez entrás con tu mail y tu contraseña, sin esperar un mail.</p>
+<form id="fPassPf" class="row" style="flex-wrap:wrap"><label style="flex:1 1 240px">Nueva contraseña (mínimo 8 caracteres)<input name="pass" type="password" required minlength="8" maxlength="100" autocomplete="new-password"></label><button class="btn p" type="submit" style="align-self:flex-end">Guardar contraseña</button></form>
+<p id="passPfMsg" class="msg" hidden style="background:#fff"></p>
+</div>
 </div>
 <h3 id="altaTit" style="font-size:22px">¿Es la primera vez? Completá tu perfil</h3>
 <form id="fAlta" class="f"><input type="hidden" name="id">
@@ -289,9 +301,19 @@ $('#fAlta').addEventListener('submit',async e=>{e.preventDefault();const f=e.tar
   }catch(x){show('#altaMsg','No se pudo enviar. Revisá que completaste nombre, mail, carrera y la casilla de aceptación, y probá de nuevo.')}b.disabled=false});
 $('#fEnlace').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
   try{await run('pedirEnlace',new FormData(f).get('mail'));show('#enlaceMsg','Si ese mail está inscripto, en unos minutos te llega el enlace. Revisá también la carpeta de spam o correo no deseado.')}catch(x){show('#enlaceMsg','No se pudo enviar. Probá de nuevo en un rato.')}b.disabled=false});
-function cargarPerfil(id){
+const pfGet=()=>{try{return localStorage.getItem('pfk')||''}catch(x){return ''}};
+const pfSet=v=>{try{v?localStorage.setItem('pfk',v):localStorage.removeItem('pfk')}catch(x){}};
+let PFK='';
+$('#fLoginPf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;const d=new FormData(f);
+  try{const id=await run('entrarPerfil',d.get('mail'),d.get('pass'));if(!id){show('#loginPfMsg','Mail o contraseña incorrectos. Si es la primera vez, pedí tu enlace más abajo.')}else{f.reset();show('#loginPfMsg','');pfSet(id);cargarPerfil(id,true)}}
+  catch(x){show('#loginPfMsg',/Demasiados/.test(x.message)?x.message:'No se pudo ingresar. Probá de nuevo.')}b.disabled=false});
+$('#fPassPf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+  try{await run('crearContrasenaPerfil',PFK,new FormData(f).get('pass'));f.reset();$('#pfPassTit').textContent='Cambiar tu contraseña';show('#passPfMsg','¡Listo! La próxima vez entrá con tu mail y esta contraseña.')}catch(x){show('#passPfMsg','No se pudo guardar. Tiene que tener al menos 8 caracteres.')}b.disabled=false});
+$('#pfSalir').addEventListener('click',()=>{pfSet('');location.href=location.pathname});
+function cargarPerfil(id,ir){
   run('miPerfil',id).then(p=>{
-    if(!p){show('#enlaceMsg','Ese enlace no es válido. Pedí uno nuevo con tu mail.');tab('sumate');return}
+    if(!p){pfSet('');if(ir!==false){show('#enlaceMsg','Ese enlace no es válido. Pedí uno nuevo con tu mail.');tab('sumate')}return}
+    PFK=p.id;pfSet(p.id);$('#pfBar').hidden=false;$('#pfPassTit').textContent=p.tieneClave?'Cambiar tu contraseña':'Creá tu contraseña';
     const f=$('#fAlta');
     ['id','nombre','mail','tel','localidad','carrera','situacion','rol','presentacion','cv'].forEach(k=>{if(f.elements[k])f.elements[k].value=p[k]||''});
     if(f.elements.situacion&&!f.elements.situacion.value)f.elements.situacion.selectedIndex=0;
@@ -303,14 +325,14 @@ function cargarPerfil(id){
     $('#perfTit').textContent='Hola, '+String(p.nombre||'').split(' ')[0];
     $('#perfIntro').textContent='Este es tu perfil. Solo lo ven vos y el equipo de la SEU. Revisá tus datos, completá lo que falte y tocá Guardar.';
     $('#altaBtn').textContent='Guardar cambios';
-    tab('sumate');
+    if(ir!==false)tab('sumate');
   }).catch(()=>{});
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-apoyo]');if(!b)return;const id=b.dataset.apoyo;b.disabled=true;
   try{const n=await run('apoyar',id);apoyadas[id]=1;try{localStorage.setItem('apoyos',JSON.stringify(apoyadas))}catch(x){}const i=S.ideas.find(x=>x.id===id);if(i)i.apoyos=n;rIdeas()}catch(x){b.disabled=false}});
 
 renderAll();
-{const q=new URLSearchParams(location.search);if(q.get('perfil'))cargarPerfil(q.get('perfil'));if(q.has('equipo')){const k=q.get('equipo');if(k){eqSet(k);$('#eqPassBox').hidden=false;history.replaceState(null,'',location.pathname+'?equipo')}abrirEquipo(k||eqGet())}
+{const q=new URLSearchParams(location.search);if(q.get('perfil')){cargarPerfil(q.get('perfil'),true);history.replaceState(null,'',location.pathname)}else if(pfGet())cargarPerfil(pfGet(),false);if(q.has('equipo')){const k=q.get('equipo');if(k){eqSet(k);$('#eqPassBox').hidden=false;history.replaceState(null,'',location.pathname+'?equipo')}abrirEquipo(k||eqGet())}
  if(q.get('baja'))run('darDeBaja',q.get('baja')).then(ok=>status(window.bajaMsg=ok?'Listo, no vas a recibir más avisos por mail. Podés volver a suscribirte desde "Mi perfil".':'No encontramos tu suscripción.')).catch(()=>status('No se pudo procesar la baja. Probá de nuevo más tarde.'));}
 run('datos').then(d=>{S=d;renderAll();if(EQK)rProyEq();status(window.bajaMsg||'')}).catch(()=>status('No se pudieron cargar los datos. Probá recargar la página.'));
 }
