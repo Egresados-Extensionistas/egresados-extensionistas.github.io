@@ -137,6 +137,24 @@ footer{background:var(--deep);color:#fff;padding:20px 16px;font-size:14px}
 <p id="eqMsg" class="msg" hidden></p>
 </div>
 <div id="eqVista" hidden>
+<div class="box" style="margin-bottom:24px">
+<h3>Cargar un proyecto</h3>
+<p class="mut" style="margin:0">Aparece enseguida en "Proyectos SEU" con el botón "Quiero sumarme". En menos de una hora les llega el aviso por mail a las personas suscriptas.</p>
+<form id="fProyEq" class="f">
+<label class="full">Título<input name="titulo" required maxlength="140"></label>
+<label class="full">Descripción<textarea name="desc" rows="3" required maxlength="1500"></textarea></label>
+<label>A quién busca<input name="busca" maxlength="200" placeholder="Ej.: tutores, capacitadores"></label>
+<label>Fecha de cierre<input name="cierre" maxlength="60" placeholder="Ej.: 28/02/2027"></label>
+<label>Enlace con más información (opcional)<input name="link" type="url" maxlength="300" placeholder="https://"></label>
+<label>Contacto (opcional)<input name="contacto" maxlength="160"></label>
+<label class="ck full"><input type="checkbox" name="sinAviso"> No mandar aviso por mail de este proyecto</label>
+<button class="btn p full" style="justify-self:start" type="submit">Publicar proyecto</button>
+<p id="proyEqMsg" class="msg full" hidden></p>
+</form>
+<h3 style="margin-top:8px">Proyectos publicados</h3>
+<div id="lProyEq" style="display:grid;gap:8px"></div>
+</div>
+<h3 style="font-size:22px;margin:0 0 12px">Perfiles</h3>
 <div class="row" style="flex-wrap:wrap;margin-bottom:16px;align-items:flex-end">
 <label style="flex:1 1 240px">Buscar (nombre, carrera, rol)<input id="eqBuscar" type="search"></label>
 <label style="flex:0 1 260px">Área<select id="eqArea"></select></label>
@@ -205,7 +223,14 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('form[data
   try{await run('postularse',d);try{localStorage.setItem('yo',JSON.stringify({nombre:d.nombre,mail:d.mail,tel:d.tel}))}catch(x){}
     f.elements.mensaje.value='';m.hidden=false;m.textContent='¡Gracias! Recibimos tu postulación. El equipo de la SEU se va a comunicar con vos.';b.hidden=true}
   catch(x){m.hidden=false;m.textContent='No se pudo enviar. Revisá nombre y mail y probá de nuevo.';b.disabled=false}});
-let EQ=[];
+let EQ=[],EQK='';
+function rProyEq(){$('#lProyEq').innerHTML=S.proyectos.length?S.proyectos.map(r=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span>${esc(r.titulo)}${r.cierre?` <span class="mut">· cierre ${esc(r.cierre)}</span>`:''}</span>${r.id?`<button class="btn s" data-quitar="${esc(r.id)}">Sacar de la web</button>`:''}</div>`).join(''):'<p class="mut">No hay proyectos publicados.</p>'}
+async function recargar(){try{S=await run('datos');renderAll();rProyEq()}catch(x){}}
+$('#fProyEq').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button[type=submit]');b.disabled=true;
+  const d=Object.fromEntries(new FormData(f));d.sinAviso=!!d.sinAviso;
+  try{await run('crearProyecto',EQK,d);f.reset();show('#proyEqMsg','¡Listo! El proyecto ya está publicado.');await recargar()}catch(x){show('#proyEqMsg','No se pudo publicar. Revisá título y descripción y probá de nuevo.')}b.disabled=false});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-quitar]');if(!b)return;b.disabled=true;
+  try{await run('quitarProyecto',EQK,b.dataset.quitar);await recargar()}catch(x){b.disabled=false}});
 $('#eqArea').innerHTML=['Todas'].concat(AREAS).map(a=>`<option>${esc(a)}</option>`).join('');
 function eqFiltrados(){const q=$('#eqBuscar').value.trim().toLowerCase(),a=$('#eqArea').value,e=$('#eqEstado').value;
   return EQ.filter(p=>(a==='Todas'||list(p.areas).includes(a))&&(!e||(e==='si')===!!p.confirmado)&&(!q||[p.nombre,p.carrera,p.rol,p.localidad].join(' ').toLowerCase().includes(q)))}
@@ -222,9 +247,9 @@ function rEquipo(){const l=eqFiltrados().sort((x,y)=>String(x.nombre).localeComp
 $('#eqCopiar').addEventListener('click',async()=>{const t=eqFiltrados().map(p=>p.mail).filter(Boolean).join(', ');try{await navigator.clipboard.writeText(t);$('#eqCuenta').textContent='Mails copiados. Pegalos en CCO.'}catch(x){$('#eqCuenta').textContent='No se pudo copiar.'}});
 $('#fEquipo').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
   try{await run('pedirEnlaceEquipo',new FormData(f).get('mail'));show('#eqMsg','Si tu mail está autorizado, en unos minutos te llega el enlace. Revisá también spam.')}catch(x){show('#eqMsg','No se pudo enviar. Probá de nuevo.')}b.disabled=false});
-function abrirEquipo(clave){$('#tabEquipo').hidden=false;tab('equipo');if(!clave)return;
+function abrirEquipo(clave){EQK=clave||'';$('#tabEquipo').hidden=false;tab('equipo');if(!clave)return;
   $('#eqCuenta').textContent='Cargando…';$('#eqAcceso').hidden=true;$('#eqVista').hidden=false;
-  run('perfilesEquipo',clave).then(l=>{if(!l){$('#eqAcceso').hidden=false;$('#eqVista').hidden=true;show('#eqMsg','Ese enlace no es válido. Pedí uno nuevo con tu mail.');return}EQ=l;rEquipo()}).catch(()=>{$('#eqCuenta').textContent='No se pudieron cargar los perfiles. Recargá la página.'})}
+  run('perfilesEquipo',clave).then(l=>{if(!l){$('#eqAcceso').hidden=false;$('#eqVista').hidden=true;show('#eqMsg','Ese enlace no es válido. Pedí uno nuevo con tu mail.');return}EQ=l;rEquipo();rProyEq()}).catch(()=>{$('#eqCuenta').textContent='No se pudieron cargar los perfiles. Recargá la página.'})}
 const renderAll=()=>{rProyectos();rIdeas();rNoticias()};
 
 $('#fIdea').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),b=f.querySelector('button');b.disabled=true;
@@ -261,7 +286,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-apoy
 renderAll();
 {const q=new URLSearchParams(location.search);if(q.get('perfil'))cargarPerfil(q.get('perfil'));if(q.has('equipo'))abrirEquipo(q.get('equipo'));
  if(q.get('baja'))run('darDeBaja',q.get('baja')).then(ok=>status(window.bajaMsg=ok?'Listo, no vas a recibir más avisos por mail. Podés volver a suscribirte desde "Mi perfil".':'No encontramos tu suscripción.')).catch(()=>status('No se pudo procesar la baja. Probá de nuevo más tarde.'));}
-run('datos').then(d=>{S=d;renderAll();status(window.bajaMsg||'')}).catch(()=>status('No se pudieron cargar los datos. Probá recargar la página.'));
+run('datos').then(d=>{S=d;renderAll();if(EQK)rProyEq();status(window.bajaMsg||'')}).catch(()=>status('No se pudieron cargar los datos. Probá recargar la página.'));
 }
 </script>
 </body>
