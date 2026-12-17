@@ -130,13 +130,31 @@ footer{background:var(--deep);color:#fff;padding:20px 16px;font-size:14px}
 </section>
 <section id="equipo" hidden>
 <div class="head"><div><h2>Perfiles de la red</h2><p>Vista privada para el equipo de la SEU. No compartas este enlace: muestra datos de contacto.</p></div></div>
-<div id="eqAcceso" class="box" style="max-width:640px">
-<h3>Acceso del equipo</h3>
-<p style="margin:0">Escribí tu mail. Si está autorizado, te llega un enlace para entrar.</p>
-<form id="fEquipo" class="row" style="flex-wrap:wrap"><label style="flex:1 1 240px">Correo electrónico<input name="mail" type="email" required maxlength="120"></label><button class="btn p" type="submit" style="align-self:flex-end">Enviarme el enlace</button></form>
+<div id="eqAcceso" style="display:grid;gap:18px;max-width:640px">
+<div class="box">
+<h3>Ingresar</h3>
+<form id="fLogin" class="f">
+<label>Correo electrónico<input name="mail" type="email" required maxlength="120" autocomplete="username"></label>
+<label>Contraseña<input name="pass" type="password" required maxlength="100" autocomplete="current-password"></label>
+<button class="btn p full" style="justify-self:start" type="submit">Entrar</button>
+<p id="loginMsg" class="msg full" hidden></p>
+</form>
+</div>
+<div class="box">
+<h3>¿Primera vez o te olvidaste la contraseña?</h3>
+<p style="margin:0">Escribí tu mail. Si está autorizado, te llega un enlace para entrar y crear tu contraseña.</p>
+<form id="fEquipo" class="row" style="flex-wrap:wrap"><label style="flex:1 1 240px">Correo electrónico<input name="mail" type="email" required maxlength="120"></label><button class="btn" type="submit" style="align-self:flex-end">Enviarme el enlace</button></form>
 <p id="eqMsg" class="msg" hidden></p>
 </div>
+</div>
 <div id="eqVista" hidden>
+<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button class="btn s" id="eqSalir" type="button">Salir</button></div>
+<div class="box" id="eqPassBox" hidden style="margin-bottom:24px;background:var(--soft);border:0">
+<h3>Creá o cambiá tu contraseña</h3>
+<p style="margin:0">Así la próxima vez entrás con tu mail y tu contraseña, sin esperar un mail.</p>
+<form id="fPass" class="row" style="flex-wrap:wrap"><label style="flex:1 1 240px">Nueva contraseña (mínimo 8 caracteres)<input name="pass" type="password" required minlength="8" maxlength="100" autocomplete="new-password"></label><button class="btn p" type="submit" style="align-self:flex-end">Guardar contraseña</button></form>
+<p id="passMsg" class="msg" hidden style="background:#fff"></p>
+</div>
 <div class="box" style="margin-bottom:24px">
 <h3>Cargar un proyecto</h3>
 <p class="mut" style="margin:0">Aparece enseguida en "Proyectos SEU" con el botón "Quiero sumarme". En menos de una hora les llega el aviso por mail a las personas suscriptas.</p>
@@ -247,9 +265,17 @@ function rEquipo(){const l=eqFiltrados().sort((x,y)=>String(x.nombre).localeComp
 $('#eqCopiar').addEventListener('click',async()=>{const t=eqFiltrados().map(p=>p.mail).filter(Boolean).join(', ');try{await navigator.clipboard.writeText(t);$('#eqCuenta').textContent='Mails copiados. Pegalos en CCO.'}catch(x){$('#eqCuenta').textContent='No se pudo copiar.'}});
 $('#fEquipo').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
   try{await run('pedirEnlaceEquipo',new FormData(f).get('mail'));show('#eqMsg','Si tu mail está autorizado, en unos minutos te llega el enlace. Revisá también spam.')}catch(x){show('#eqMsg','No se pudo enviar. Probá de nuevo.')}b.disabled=false});
+const eqGet=()=>{try{return localStorage.getItem('eqk')||''}catch(x){return ''}};
+const eqSet=v=>{try{v?localStorage.setItem('eqk',v):localStorage.removeItem('eqk')}catch(x){}};
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;const d=new FormData(f);
+  try{const k=await run('entrarEquipo',d.get('mail'),d.get('pass'));if(!k){show('#loginMsg','Mail o contraseña incorrectos.')}else{f.reset();show('#loginMsg','');eqSet(k);abrirEquipo(k)}}
+  catch(x){show('#loginMsg',/Demasiados/.test(x.message)?x.message:'No se pudo ingresar. Probá de nuevo.')}b.disabled=false});
+$('#fPass').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+  try{await run('crearContrasena',EQK,new FormData(f).get('pass'));f.reset();show('#passMsg','¡Listo! Ya podés entrar con tu mail y esta contraseña.')}catch(x){show('#passMsg','No se pudo guardar. Tiene que tener al menos 8 caracteres.')}b.disabled=false});
+$('#eqSalir').addEventListener('click',()=>{eqSet('');EQK='';EQ=[];$('#eqVista').hidden=true;$('#eqAcceso').hidden=false;history.replaceState(null,'',location.pathname+'?equipo')});
 function abrirEquipo(clave){EQK=clave||'';$('#tabEquipo').hidden=false;tab('equipo');if(!clave)return;
   $('#eqCuenta').textContent='Cargando…';$('#eqAcceso').hidden=true;$('#eqVista').hidden=false;
-  run('perfilesEquipo',clave).then(l=>{if(!l){$('#eqAcceso').hidden=false;$('#eqVista').hidden=true;show('#eqMsg','Ese enlace no es válido. Pedí uno nuevo con tu mail.');return}EQ=l;rEquipo();rProyEq()}).catch(()=>{$('#eqCuenta').textContent='No se pudieron cargar los perfiles. Recargá la página.'})}
+  run('perfilesEquipo',clave).then(l=>{if(!l){eqSet('');$('#eqAcceso').hidden=false;$('#eqVista').hidden=true;show('#eqMsg','Ese enlace no es válido. Pedí uno nuevo con tu mail.');return}EQ=l;rEquipo();rProyEq()}).catch(()=>{$('#eqCuenta').textContent='No se pudieron cargar los perfiles. Recargá la página.'})}
 const renderAll=()=>{rProyectos();rIdeas();rNoticias()};
 
 $('#fIdea').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),b=f.querySelector('button');b.disabled=true;
@@ -284,7 +310,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-apoy
   try{const n=await run('apoyar',id);apoyadas[id]=1;try{localStorage.setItem('apoyos',JSON.stringify(apoyadas))}catch(x){}const i=S.ideas.find(x=>x.id===id);if(i)i.apoyos=n;rIdeas()}catch(x){b.disabled=false}});
 
 renderAll();
-{const q=new URLSearchParams(location.search);if(q.get('perfil'))cargarPerfil(q.get('perfil'));if(q.has('equipo'))abrirEquipo(q.get('equipo'));
+{const q=new URLSearchParams(location.search);if(q.get('perfil'))cargarPerfil(q.get('perfil'));if(q.has('equipo')){const k=q.get('equipo');if(k){eqSet(k);$('#eqPassBox').hidden=false;history.replaceState(null,'',location.pathname+'?equipo')}abrirEquipo(k||eqGet())}
  if(q.get('baja'))run('darDeBaja',q.get('baja')).then(ok=>status(window.bajaMsg=ok?'Listo, no vas a recibir más avisos por mail. Podés volver a suscribirte desde "Mi perfil".':'No encontramos tu suscripción.')).catch(()=>status('No se pudo procesar la baja. Probá de nuevo más tarde.'));}
 run('datos').then(d=>{S=d;renderAll();if(EQK)rProyEq();status(window.bajaMsg||'')}).catch(()=>status('No se pudieron cargar los datos. Probá recargar la página.'));
 }
