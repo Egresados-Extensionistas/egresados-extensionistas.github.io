@@ -208,7 +208,7 @@ const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 const API='https://script.google.com/macros/s/AKfycby9q3BaPI9Ew0LsbXkHLJXlRb19MX3-ZZmiYWlWYafF4guHhy5XfGoOtL201OxQqfHW/exec';
 // Captcha antibot (Cloudflare Turnstile). Para activarlo, poné acá la clave pública ("site key"). Vacía = apagado.
-const TS_SITEKEY='';
+const TS_SITEKEY='0x4AAAAAAG0tusvb9LObfH3X';
 const CON_CAPTCHA=['entrarEquipo','entrarPerfil','pedirEnlace','pedirEnlaceEquipo','enviarPerfil','postularse','proponerIdea'];
 let CAPF=null;document.addEventListener('submit',e=>{CAPF=e.target},true);
 const capEl=()=>CAPF&&CAPF.querySelector&&CAPF.querySelector('.ts');
